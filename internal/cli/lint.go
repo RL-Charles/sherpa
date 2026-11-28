@@ -82,7 +82,7 @@ Use --all to include done tickets.
 	return cmd
 }
 
-func openForLint(s model.Status) bool { return s != model.Done }
+func openForLint(s model.Status) bool { return s != model.Done && s != model.Cancelled }
 
 func lintItem(it *model.Item) []finding {
 	var out []finding

@@ -566,6 +566,54 @@ close them, even with --approved-by.`,
 	return cmd
 }
 
+func (a *app) cancelCmd() *cobra.Command {
+	var reason, note string
+	cmd := &cobra.Command{
+		Use:   "cancel <id> -m \"reason\"",
+		Short: "Cancel an item (deprecated, superseded, or out of scope) with a reason",
+		Long: `Mark an item cancelled and record why it was cancelled in its frontmatter
+(cancel_reason), now line, and worklog.
+
+A reason is required (-m / --reason). Agents may cancel tickets; stories and
+epics remain human-only.`,
+		Args: cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			why := strings.TrimSpace(reason)
+			if why == "" {
+				why = strings.TrimSpace(note)
+			}
+			if why == "" {
+				return errors.New("a cancellation reason is required (-m \"…\" or --reason \"…\")")
+			}
+			if err := a.load(); err != nil {
+				return err
+			}
+			it, err := a.store.Get(args[0])
+			if err != nil {
+				return err
+			}
+			if err := workflow.CheckCancel(a.actor, it); err != nil {
+				return err
+			}
+			from := it.Status
+			it.Status = model.Cancelled
+			it.CancelReason = why
+			it.Now = "Cancelled: " + why
+			if err := a.store.Save(it); err != nil {
+				return err
+			}
+			if err := a.record(journal.Event{Item: it.ID, Type: "status", From: string(from), To: string(model.Cancelled),
+				Message: why, Commit: gitinfo.Head(a.store.CodeRoot)}); err != nil {
+				return err
+			}
+			return a.done(it)
+		},
+	}
+	cmd.Flags().StringVarP(&note, "message", "m", "", "reason for cancelling (required)")
+	cmd.Flags().StringVar(&reason, "reason", "", "reason for cancelling (alias for -m)")
+	return cmd
+}
+
 func (a *app) reviewCmd() *cobra.Command {
 	var notes string
 	var pass, reject, spawn bool

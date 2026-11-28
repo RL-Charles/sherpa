@@ -21,7 +21,7 @@ func TestBoardGroupsByStatus(t *testing.T) {
 	t.Setenv("SHERPA_ACTOR", "human:tester")
 	m := fixture(t)
 	press(m, "b")
-	want := "status:in_progress status:agent_review status:review status:blocked status:ready status:backlog T-0001 T-0002 status:done"
+	want := "status:in_progress status:agent_review status:review status:blocked status:ready status:backlog T-0001 T-0002 status:done status:cancelled"
 	if got := rowKeys(m); got != want {
 		t.Fatalf("board rows\n got %s\nwant %s", got, want)
 	}

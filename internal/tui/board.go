@@ -17,7 +17,7 @@ import (
 // section per status, active work first. Section rows have no item; their
 // expand state lives in Model.expanded under groupKey.
 
-var boardOrder = []model.Status{model.InProgress, model.AgentReview, model.Review, model.Blocked, model.Ready, model.Backlog, model.Done}
+var boardOrder = []model.Status{model.InProgress, model.AgentReview, model.Review, model.Blocked, model.Ready, model.Backlog, model.Done, model.Cancelled}
 
 func groupKey(s model.Status) string { return "status:" + string(s) }
 

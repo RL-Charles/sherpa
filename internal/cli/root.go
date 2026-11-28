@@ -74,6 +74,7 @@ func newRoot(a *app) *cobra.Command {
 		a.logCmd(),
 		a.submitCmd(),
 		a.doneCmd(),
+		a.cancelCmd(),
 		a.reviewCmd(),
 		a.contextCmd(),
 		a.briefCmd(),

@@ -117,7 +117,7 @@ func New(s *store.Store, style string) *Model {
 		}
 	}
 	for _, st := range boardOrder {
-		m.expanded[groupKey(st)] = st != model.Done
+		m.expanded[groupKey(st)] = st != model.Done && st != model.Cancelled
 	}
 	m.rebuild("")
 	return m

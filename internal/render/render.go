@@ -75,6 +75,7 @@ var statusColor = map[model.Status]lipgloss.TerminalColor{
 	model.Review:      palette.Orange,
 	model.Blocked:     palette.Red,
 	model.Done:        palette.Green,
+	model.Cancelled:   palette.Muted,
 }
 
 // StatusStyle colours text by status.

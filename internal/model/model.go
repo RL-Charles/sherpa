@@ -107,14 +107,18 @@ const (
 	Review      Status = "review"       // awaiting human review
 	Blocked     Status = "blocked"
 	Done        Status = "done"
+	Cancelled   Status = "cancelled"
 )
 
-var Statuses = []Status{Backlog, Ready, InProgress, AgentReview, Review, Blocked, Done}
+var Statuses = []Status{Backlog, Ready, InProgress, AgentReview, Review, Blocked, Done, Cancelled}
 
 func ParseStatus(s string) (Status, error) {
 	norm := strings.ReplaceAll(strings.ToLower(strings.TrimSpace(s)), "-", "_")
 	if norm == "wip" || norm == "doing" || norm == "inprogress" {
 		norm = string(InProgress)
+	}
+	if norm == "canceled" {
+		norm = string(Cancelled)
 	}
 	for _, st := range Statuses {
 		if string(st) == norm {
@@ -149,6 +153,8 @@ func (s Status) Glyph() string {
 		return "✖"
 	case Done:
 		return "●"
+	case Cancelled:
+		return "⊘"
 	}
 	return "?"
 }
@@ -160,6 +166,7 @@ type Item struct {
 	Kind         Kind          `yaml:"kind" json:"kind"`
 	Title        string        `yaml:"title" json:"title"`
 	Status       Status        `yaml:"status" json:"status"`
+	CancelReason string        `yaml:"cancel_reason,omitempty" json:"cancel_reason,omitempty"`
 	Parent       string        `yaml:"parent,omitempty" json:"parent,omitempty"`
 	Assignee     string        `yaml:"assignee,omitempty" json:"assignee,omitempty"`
 	Priority     string        `yaml:"priority,omitempty" json:"priority,omitempty"`

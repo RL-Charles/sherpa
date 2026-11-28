@@ -47,7 +47,7 @@ func flattenFiltered(items []*model.Item, expanded map[string]bool, hideDone boo
 		}
 		var out []*model.Item
 		for _, k := range kids {
-			if k.Kind == model.Ticket && k.Status == model.Done {
+			if k.Kind == model.Ticket && (k.Status == model.Done || k.Status == model.Cancelled) {
 				continue
 			}
 			if k.Kind == model.Story && k.Status == model.Done {

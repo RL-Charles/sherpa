@@ -77,9 +77,33 @@ func CheckTransition(a Actor, it *model.Item, to model.Status) error {
 			}
 			return fmt.Errorf("%s is a %s: only a human can close stories and epics after review", it.ID, it.Kind)
 		}
-		if it.Status == model.Done {
-			return fmt.Errorf("%s is done; only a human can reopen it", it.ID)
+		if to == model.Cancelled {
+			if it.Kind == model.Ticket {
+				return fmt.Errorf("agents cancel tickets with `shp cancel %s -m \"reason\"`", it.ID)
+			}
+			return fmt.Errorf("%s is a %s: only a human can cancel stories and epics", it.ID, it.Kind)
 		}
+		if it.Status == model.Done || it.Status == model.Cancelled {
+			return fmt.Errorf("%s is %s; only a human can reopen it", it.ID, it.Status)
+		}
+	}
+	return nil
+}
+
+// CheckCancel decides whether a may cancel it. Humans may cancel any non-cancelled
+// item; agents may cancel tickets (not stories or epics) unless already done/cancelled.
+func CheckCancel(a Actor, it *model.Item) error {
+	if it.Status == model.Cancelled {
+		return fmt.Errorf("%s is already cancelled", it.ID)
+	}
+	if a.Kind != Agent {
+		return nil
+	}
+	if it.Kind != model.Ticket {
+		return fmt.Errorf("%s is a %s: only a human can cancel stories and epics", it.ID, it.Kind)
+	}
+	if it.Status == model.Done {
+		return fmt.Errorf("%s is done; only a human can cancel or reopen it", it.ID)
 	}
 	return nil
 }
